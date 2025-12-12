@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skor Takip Merkezi (Dark Tema)</title>
+    
+    <style>
+        /* CSS Başlangıcı */
+        
+        /* Tema Değişkenleri (Önceki Koddan) */
+        :root, .theme-dark {
+            --bg-main: #202020; 
+            --bg-secondary: #2c2c2c; 
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --accent-color: #0078d4; 
+            --border-color: #404040;
+            --shadow-color: rgba(0, 0, 0, 0.4);
+            --input-bg: #353535;
+        }
+
+        .theme-light {
+            --bg-main: #f3f3f3;
+            --bg-secondary: #ffffff;
+            --text-primary: #1f1f1f;
+            --text-secondary: #4a4a4a;
+            --accent-color: #0078d4;
+            --border-color: #e0e0e0;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --input-bg: #ffffff;
+        }
+        
+        .theme-accent {
+            --bg-main: #1a1a2e; 
+            --bg-secondary: #2a2a44; 
+            --text-primary: #ffffff;
+            --text-secondary: #e0e0ff;
+            --accent-color: #8c00ff; 
+            --border-color: #555577;
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            --input-bg: #3c3c5c;
+        }
+
+        /* Ortak Stil Değişkenleri */
+        :root {
+            --score-best: #4caf50; 
+            --score-worst: #f44336; 
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+            transition: background-color 0.3s;
+        }
+
+        .app-container {
+            display: flex;
+            width: 100%;
+            max-width: 1000px;
+            margin: auto;
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            box-shadow: 0 10px 40px var(--shadow-color);
+            overflow: hidden;
+            min-height: 85vh;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .screen {
+            display: none;
+            min-height: 100%;
+        }
+
+        .screen.active {
+            display: block;
+        }
+        
+        .centered-title {
+            text-align: center;
+            font-weight: 300;
+            margin-bottom: 50px;
+        }
+
+        .game-select-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .game-button {
+            width: 300px;
+            padding: 30px 20px;
+            font-size: 1.5em;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            background-color: var(--input-bg);
+        }
+
+        .game-button:hover {
+            transform: translateY(-5px);
+            background-color: var(--accent-color);
+        }
+
+        .theme-selector {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 20px;
+            background-color: var(--input-bg);
+            border-radius: var(--radius);
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .theme-selector select {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        .back-button {
+            background: var(--input-bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 25px;
+            transition: background 0.2s;
+        }
+        
+        .back-button:hover {
+            background: var(--border-color);
+        }
+
+        .score-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px; 
+            margin-top: 20px;
+        }
+
+        .score-table th, .score-table td {
+            padding: 12px 10px;
+            text-align: center;
+        }
+        
+        .score-table tr {
+             border-radius: 4px;
+             background-color: var(--bg-main);
+        }
+
+        .score-table thead tr {
+             background-color: var(--bg-secondary);
+             border-bottom: 2px solid var(--border-color);
+        }
+
+        .score-table th {
+            font-weight: 600;
+            position: sticky; 
+            top: 0; 
+            z-index: 10;
+        }
+
+        .player-name-input {
+            background: none;
+            border: none;
+            border-bottom: 2px solid var(--border-color);
+            color: var(--text-primary);
+            transition: border-bottom-color 0.3s;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1em;
+            width: 90%;
+            padding: 5px 0;
+        }
+
+        .player-name-input:focus {
+            outline: none;
+            border-bottom-color: var(--accent-color);
+        }
+
+        .score-input {
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 8px;
+            text-align: center;
+            width: 80%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        .score-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 1px var(--accent-color);
+        }
+
+        .total-score td {
+            font-weight: 700;
+            font-size: 1.3em;
+            background-color: var(--accent-color); 
+            opacity: 0.8;
+            color: white;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+
+        .best-score {
+            color: var(--score-best) !important;
+            font-weight: bold;
+            font-size: 1.4em !important;
+        }
+
+        .worst-score {
+            color: var(--score-worst) !important;
+            font-weight: bold;
+            font-size: 1.4em !important;
+        }
+        
+        #uno-player-setup, #okey-mode-buttons {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            background-color: var(--bg-main);
+        }
+        
+        .setup-button {
+            padding: 10px 20px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        
+        .setup-button:hover {
+            opacity: 0.9;
+        }
+        
+        .setup-button.active-mode {
+             background-color: var(--accent-color);
+             color: white;
+             font-weight: 600;
+        }
+
+        /* --- KAZANAN MODAL STİLLERİ --- */
+        #winner-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9); /* Yarı saydam siyah arka plan */
+            z-index: 1000;
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        #winner-modal h1 {
+            font-size: 5em;
+            color: gold;
+            text-shadow: 0 0 15px #FFD700;
+            margin-bottom: 10px;
+        }
+
+        #winner-modal h2 {
+            font-size: 2em;
+            color: white;
+            margin-top: 0;
+            margin-bottom: 40px;
+        }
+
+        #winner-modal button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            background-color: var(--score-best);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            z-index: 1001; /* Konfetinin üstünde kalması için */
+        }
+        
+        /* --- KONFETİ STİLLERİ --- */
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 20px;
+            background-color: white;
+            opacity: 0;
+            pointer-events: none;
+            animation: fall 3s ease-in-out infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                opacity: 1;
+                transform: translateY(-10vh) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(720deg);
+            }
+        }
+        /* CSS Bitişi */
+    </style>
+</head>
+<body class="theme-dark">
+
+    <div class="app-container">
+        <div id="winner-modal">
+            <div id="confetti-container"></div>
+            <h1 id="winner-name"></h1>
+            <h2>KAZANAN</h2>
+            <button onclick="closeWinnerModal()">Yeni Oyun Başlat</button>
+        </div>
+
+        <div class="main-content">
+            
+            <div id="home-screen" class="screen active">
+                <h1 class="centered-title">Oyun Skoru Takip Merkezi</h1>
+                
+                <div class="game-select-buttons">
+                    <button class="game-button" onclick="showScreen('uno')">
+                        🔴 UNO Skorbordu
+                    </button>
+                    <button class="game-button" onclick="setOkeyMode('cift'); showScreen('okey');">
+                        🀄 OKEY Skorbordu
+                    </button>
+                </div>
+
+                <div class="theme-selector">
+                    <span>Tema:</span>
+                    <select id="theme-select" onchange="setTheme(this.value)">
+                        <option value="dark">🌙 Dark Tema</option>
+                        <option value="light">☀️ Light Tema</option>
+                        <option value="accent">🌊 Accent Tema</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="uno-screen" class="screen">
+                <button class="back-button" onclick="showScreen('home')">← Geri</button>
+                <h2>UNO Skorbordu (500'e İlk Ulaşan Kazanır)</h2>
+                
+                <div id="uno-player-setup">
+                    <label for="uno-player-count">Oyuncu Sayısı (2 - 10):</label>
+                    <input type="number" id="uno-player-count" min="2" max="10" value="4" class="score-input" style="width: 100px;">
+                    <button onclick="createUnoTable()" class="setup-button">Skorbordu Oluştur</button>
+                </div>
+
+                <div id="uno-scoreboard-area" style="display: none;">
+                    <div style="margin-bottom: 15px; display: flex; justify-content: flex-end;">
+                        <button onclick="addUnoScoreRow()" class="setup-button" style="background-color: var(--score-best);">+ Yeni El Ekle</button>
+                    </div>
+                    
+                    <table id="uno-table" class="score-table">
+                        <thead>
+                            <tr id="uno-header-row"></tr>
+                            <tr id="uno-total-row" class="total-score"></tr>
+                        </thead>
+                        <tbody id="uno-score-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="okey-screen" class="screen">
+                <button class="back-button" onclick="showScreen('home')">← Geri</button>
+                <h2>OKEY Skorbordu (En Düşük Puan Kazanır)</h2>
+
+                <div id="okey-mode-buttons">
+                    <button onclick="setOkeyMode('cift')" class="setup-button active-mode" id="okey-mode-cift">Eşli Oyun (2 Sütun)</button>
+                    <button onclick="setOkeyMode('tek')" class="setup-button" id="okey-mode-tek">Tek Oyun (4 Sütun)</button>
+                </div>
+
+                <table id="okey-table" class="score-table">
+                    <thead>
+                        <tr id="okey-header-row"></tr>
+                        <tr id="okey-total-row" class="total-score"></tr>
+                    </thead>
+                    <tbody id="okey-score-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript Başlangıcı
+        
+        const CONFETTI_COLORS = ['#FFD700', '#191970', '#40E0D0', '#FFFFFF']; // Altın Sarısı, Lacivert, Turkuaz, Beyaz
+        const GOAL_UNO = 500;
+        let okeyPlayerCount = 2; 
+
+        // --- Ortak Fonksiyonlar ---
+        window.showScreen = (screenId) => {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`${screenId}-screen`).classList.add('active');
+            
+            if (screenId === 'uno') {
+                 document.getElementById('uno-player-setup').style.display = 'flex';
+                 document.getElementById('uno-scoreboard-area').style.display = 'none';
+            }
+        };
+        
+        window.setTheme = (themeName) => {
+            const body = document.body;
+            body.classList.remove('theme-dark', 'theme-light', 'theme-accent');
+            body.classList.add(`theme-${themeName}`);
+            
+            calculateOkeyScores();
+            const unoTableArea = document.getElementById('uno-scoreboard-area');
+            if(unoTableArea.style.display !== 'none') {
+                calculateUnoScores();
+            }
+        };
+        
+        // --- Konfeti ve Modal Fonksiyonları ---
+        function launchConfetti(winnerName) {
+            const modal = document.getElementById('winner-modal');
+            const confettiContainer = document.getElementById('confetti-container');
+            const winnerNameEl = document.getElementById('winner-name');
+
+            winnerNameEl.textContent = winnerName;
+            modal.style.display = 'flex';
+            confettiContainer.innerHTML = ''; // Önceki konfetiyi temizle
+
+            for (let i = 0; i < 150; i++) {
+                const piece = document.createElement('div');
+                piece.classList.add('confetti-piece');
+                piece.style.backgroundColor = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+                piece.style.left = `${Math.random() * 100}%`;
+                piece.style.animationDelay = `${Math.random() * 3}s`;
+                piece.style.animationDuration = `${2 + Math.random() * 2}s`;
+                piece.style.width = `${5 + Math.random() * 10}px`;
+                piece.style.height = `${10 + Math.random() * 15}px`;
+                confettiContainer.appendChild(piece);
+            }
+        }
+
+        function closeWinnerModal() {
+            document.getElementById('winner-modal').style.display = 'none';
+            document.getElementById('confetti-container').innerHTML = '';
+            
+            // Ana menüye dön
+            showScreen('home');
+        }
+
+
+        // --- UNO Fonksiyonları ---
+
+        function getUnoPlayerName(index) {
+            const nameInput = document.querySelector(`#uno-header-row th:nth-child(${index + 1}) .player-name-input`);
+            return nameInput ? nameInput.value || `Oyuncu ${index + 1}` : `Oyuncu ${index + 1}`;
+        }
+
+        function createUnoTable() {
+            // (Önceki kodunuz ile aynı, tabloyu kurma mantığı)
+            const countInput = document.getElementById('uno-player-count');
+            const count = parseInt(countInput.value);
+            const tableBody = document.getElementById('uno-score-body');
+            const headerRow = document.getElementById('uno-header-row');
+            const totalRow = document.getElementById('uno-total-row');
+
+            if (count < 2 || count > 10) {
+                alert("UNO için lütfen 2 ile 10 arasında bir oyuncu sayısı girin.");
+                return;
+            }
+
+            headerRow.innerHTML = '';
+            totalRow.innerHTML = '';
+            tableBody.innerHTML = '';
+            
+            for (let i = 1; i <= count; i++) {
+                headerRow.innerHTML += `<th><input type="text" class="player-name-input" placeholder="Oyuncu ${i}" oninput="calculateUnoScores()"></th>`;
+                totalRow.innerHTML += `<td id="uno-total-${i}" class="total-score">0</td>`;
+            }
+
+            for (let r = 0; r < 3; r++) {
+                addUnoScoreRow();
+            }
+            
+            document.getElementById('uno-player-setup').style.display = 'none';
+            document.getElementById('uno-scoreboard-area').style.display = 'block';
+        }
+
+        function addUnoScoreRow() {
+            const count = document.getElementById('uno-header-row').cells.length;
+            const tableBody = document.getElementById('uno-score-body');
+            let newRow = tableBody.insertRow();
+            
+            for (let i = 0; i < count; i++) {
+                newRow.innerHTML += `<td><input type="number" class="score-input" min="0" oninput="calculateUnoScores()"></td>`;
+            }
+        }
+
+        function calculateUnoScores() {
+            const totalCells = document.querySelectorAll('#uno-total-row td');
+            const rowCount = document.getElementById('uno-score-body').rows.length;
+            const playerCount = totalCells.length;
+            let totalScores = [];
+            let winnerFound = false;
+
+            // Puanları Topla
+            for (let i = 0; i < playerCount; i++) {
+                let total = 0;
+                for (let r = 0; r < rowCount; r++) {
+                    const input = document.querySelector(`#uno-score-body tr:nth-child(${r + 1}) td:nth-child(${i + 1}) .score-input`);
+                    if (input && input.value) {
+                        total += Math.abs(parseInt(input.value)) || 0; 
+                    }
+                }
+                totalScores.push(total);
+                document.getElementById(`uno-total-${i + 1}`).textContent = total;
+                
+                // KAZANAN KONTROLÜ
+                if (total >= GOAL_UNO && !winnerFound) {
+                    const winnerName = getUnoPlayerName(i);
+                    launchConfetti(winnerName);
+                    winnerFound = true;
+                }
+            }
+
+            // Renklendirme Mantığı (UNO: En Yüksek Yeşil, En Düşük Kırmızı)
+            if (totalScores.length > 0) {
+                const maxScore = Math.max(...totalScores);
+                const minScore = Math.min(...totalScores);
+
+                totalCells.forEach((cell, index) => {
+                    cell.classList.remove('best-score', 'worst-score');
+                    const score = totalScores[index];
+                    
+                    if (score === maxScore && maxScore !== minScore) {
+                        cell.classList.add('best-score'); 
+                    } 
+                    else if (score === minScore && maxScore !== minScore) {
+                        cell.classList.add('worst-score'); 
+                    }
+                });
+            }
+        }
+
+        // --- OKEY Fonksiyonları ---
+        
+        function getOkeyPlayerName(index) {
+            const nameInput = document.querySelector(`#okey-header-row th:nth-child(${index + 1}) .player-name-input`);
+            return nameInput ? nameInput.value || (okeyPlayerCount === 2 ? `Takım ${index + 1}` : `Oyuncu ${index + 1}`) : (okeyPlayerCount === 2 ? `Takım ${index + 1}` : `Oyuncu ${index + 1}`);
+        }
+
+        function setOkeyMode(mode) {
+            const ciftBtn = document.getElementById('okey-mode-cift');
+            const tekBtn = document.getElementById('okey-mode-tek');
+            
+            if (mode === 'cift') {
+                okeyPlayerCount = 2;
+                ciftBtn.classList.add('active-mode');
+                tekBtn.classList.remove('active-mode');
+            } else {
+                okeyPlayerCount = 4;
+                ciftBtn.classList.remove('active-mode');
+                tekBtn.classList.add('active-mode');
+            }
+            createOkeyTable();
+        }
+
+        function createOkeyTable() {
+            // (Önceki kodunuz ile aynı, tabloyu kurma mantığı)
+            const headerRow = document.getElementById('okey-header-row');
+            const totalRow = document.getElementById('okey-total-row');
+            const tableBody = document.getElementById('okey-score-body');
+            const playerCount = okeyPlayerCount;
+
+            headerRow.innerHTML = '';
+            totalRow.innerHTML = '';
+            tableBody.innerHTML = '';
+
+            for (let i = 1; i <= playerCount; i++) {
+                const defaultName = playerCount === 2 ? `Takım ${i}` : `Oyuncu ${i}`;
+                headerRow.innerHTML += `<th><input type="text" class="player-name-input" placeholder="${defaultName}" oninput="calculateOkeyScores()"></th>`;
+                totalRow.innerHTML += `<td id="okey-total-${i}" class="total-score">0</td>`;
+            }
+
+            for (let r = 0; r < 11; r++) {
+                let newRow = tableBody.insertRow();
+                for (let i = 0; i < playerCount; i++) {
+                    newRow.innerHTML += `<td><input type="text" class="score-input okey-score-input" placeholder="El ${r + 1} (örn: -100 veya -400)" oninput="calculateOkeyScores()"></td>`;
+                }
+            }
+            calculateOkeyScores(); 
+        }
+
+        function calculateOkeyScores() {
+            const totalCells = document.querySelectorAll('#okey-total-row td');
+            const rowCount = document.getElementById('okey-score-body').rows.length;
+            const playerCount = totalCells.length;
+            let totalScores = [];
+            let allRowsFilled = true; // 11. elin bitip bitmediğini kontrol etmek için
+
+            // Puanları Topla (Negatif Desteği ile)
+            for (let i = 0; i < playerCount; i++) {
+                let total = 0;
+                for (let r = 0; r < rowCount; r++) {
+                    const input = document.querySelector(`#okey-score-body tr:nth-child(${r + 1}) td:nth-child(${i + 1}) .okey-score-input`);
+                    if (input && input.value) {
+                        const scoreValue = parseInt(input.value) || 0;
+                        total += scoreValue;
+                    }
+                    
+                    // Son satırın (11. el) tüm oyuncu girişleri dolu mu?
+                    if (r === 10 && (input.value === null || input.value.trim() === '')) {
+                         allRowsFilled = false;
+                    }
+                }
+                totalScores.push(total);
+                document.getElementById(`okey-total-${i + 1}`).textContent = total;
+            }
+
+            // Renklendirme Mantığı (OKEY: En Düşük Yeşil, En Yüksek Kırmızı)
+            if (totalScores.length > 0) {
+                const maxScore = Math.max(...totalScores);
+                const minScore = Math.min(...totalScores);
+
+                totalCells.forEach((cell, index) => {
+                    cell.classList.remove('best-score', 'worst-score');
+                    const score = totalScores[index];
+                    
+                    if (score === minScore && maxScore !== minScore) {
+                        cell.classList.add('best-score'); 
+                    } 
+                    else if (score === maxScore && maxScore !== minScore) {
+                        cell.classList.add('worst-score'); 
+                    }
+                });
+                
+                // OKEY KAZANAN KONTROLÜ (11. El Bittiğinde)
+                if (allRowsFilled && rowCount === 11) {
+                    const winnerIndex = totalScores.indexOf(minScore);
+                    const winnerName = getOkeyPlayerName(winnerIndex);
+                    
+                    // Min skorun tek bir kişi/takım olduğunu doğrula (Beraberlik durumunda ilkini alırız)
+                    if (totalScores.filter(score => score === minScore).length === 1) {
+                        launchConfetti(winnerName);
+                    } else {
+                        // Beraberlik durumu veya farklı bir bitiş mesajı gösterilebilir, ancak şimdilik sadece konfeti atılır.
+                        launchConfetti(`${winnerName} (Berabere Bitiş)`);
+                    }
+                }
+            }
+        }
+
+        // --- Uygulama Başlangıcı ---
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('theme-select').value = 'dark';
+            setOkeyMode('cift');
+            
+            // UNO kurulumu için varsayılan oyuncu sayısını ayarla
+            const unoCountInput = document.getElementById('uno-player-count');
+            unoCountInput.value = 4;
+            
+            showScreen('home');
+        });
+        
+    </script>
+</body>
+</html>
